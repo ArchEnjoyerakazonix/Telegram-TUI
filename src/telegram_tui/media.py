@@ -8,9 +8,11 @@ available; the output format follows the terminal ($TERM / KITTY_WINDOW_ID).
 from __future__ import annotations
 
 import math
+import os
 import shutil
 import struct
 import subprocess
+import sys
 import wave
 import zlib
 from pathlib import Path
@@ -236,6 +238,11 @@ def open_external_media(path: Path | str, loop: bool = False) -> subprocess.Pope
         # An animated file in a still viewer is just a frozen frame.
         is_video, loop = True, True
 
+    def _system_open_cmd(target: Path) -> list[str]:
+        if sys.platform == "darwin":
+            return ["open", str(target)]
+        return ["xdg-open", str(target)]
+
     candidates: list[list[str]] = []
     if is_video or is_audio:
         player = ["mpv", "--really-quiet"]
@@ -246,15 +253,15 @@ def open_external_media(path: Path | str, loop: bool = False) -> subprocess.Pope
         if loop:
             player.append("--loop")
         candidates.append([*player, str(p)])
-        candidates.append(["xdg-open", str(p)])
+        candidates.append(_system_open_cmd(p))
     elif is_image:
         for v in ("imv", "swayimg", "feh", "sxiv", "eog"):
             if shutil.which(v):
                 candidates.append([v, str(p)])
                 break
-        candidates.append(["xdg-open", str(p)])
+        candidates.append(_system_open_cmd(p))
     else:
-        candidates.append(["xdg-open", str(p)])
+        candidates.append(_system_open_cmd(p))
 
     for cmd in candidates:
         if shutil.which(cmd[0]):
@@ -268,5 +275,11 @@ def open_external_media(path: Path | str, loop: bool = False) -> subprocess.Pope
                 )
             except (subprocess.SubprocessError, OSError):
                 continue
+
+    if os.name == "nt" and hasattr(os, "startfile"):
+        try:
+            os.startfile(str(p))  # type: ignore[attr-defined]
+        except OSError:
+            pass
     return None
 

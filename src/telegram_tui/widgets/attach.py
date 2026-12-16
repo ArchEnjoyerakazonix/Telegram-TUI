@@ -20,7 +20,7 @@ def complete_path(text: str) -> str:
     if not text:
         return text
     expanded = Path(text).expanduser()
-    if text.endswith("/"):
+    if text.endswith(("/", os.sep)):
         base, prefix = expanded, ""
     else:
         base, prefix = expanded.parent, expanded.name

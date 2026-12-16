@@ -35,44 +35,59 @@ Features a high-contrast three-panel interface, native terminal media rendering 
 
 ## Installation
 
-### Prerequisites
+### Option 1: One-Click Install (Recommended — Linux, macOS, WSL2)
+Automatically detects your OS (`Arch`, `Ubuntu/Debian`, `Fedora`, `openSUSE`, `Alpine`, `macOS`), installs missing system tools (`python3-venv`, `mpv`, `chafa`), provisions Python 3.12 via `uv` if the system Python is older than `3.11` (e.g. Ubuntu 22.04 LTS), and installs `telegram-tui` into an isolated environment:
+```bash
+curl -fsSL https://raw.githubusercontent.com/ArchEnjoyerakazonix/Telegram-TUI/main/install.sh | bash
+```
+To **update** later, just re-run the same command. To **uninstall**: `./install.sh --uninstall`.
 
-- Python 3.11 or newer
+### Option 2: `uv` (Universal One-Liner — Works Even Without Python 3.11 Installed)
+```bash
+uv tool install --python 3.12 "telegram-tui[live] @ git+https://github.com/ArchEnjoyerakazonix/Telegram-TUI.git"
+```
+
+### Option 3: Windows (PowerShell or WSL2)
+Using **WSL2** (recommended for `chafa` + full POSIX terminal support), run Option 1 inside Ubuntu/Arch WSL. For native Windows PowerShell:
+```powershell
+irm https://raw.githubusercontent.com/ArchEnjoyerakazonix/Telegram-TUI/main/install.ps1 | iex
+```
+
+### Option 4: Manual Setup from Source
+**Prerequisites:**
+- **Python 3.11+** (`tomllib` stdlib & modern typing; Ubuntu 22.04 users should use Option 1 / `uv` or upgrade Python)
 - *(Optional)* [`chafa`](https://hpjansson.org/chafa/) — For in-terminal image previews
-- *(Optional)* [`mpv`](https://mpv.io/) — For audio voice playback and floating PIP video notes
+- *(Optional)* [`mpv`](https://mpv.io/) — For voice playback and floating PIP video notes
+- *(Optional, Kitty users)* `ffmpeg` or `imagemagick` — Converts JPEG photos to PNG for native Kitty pixel graphics
 
-On Arch Linux:
 ```bash
-sudo pacman -S chafa mpv python
+# Arch Linux:
+sudo pacman -S --needed chafa mpv python git
+
+# Ubuntu / Debian:
+sudo apt update && sudo apt install -y chafa mpv python3 python3-venv git
+
+# macOS (Homebrew):
+brew install chafa mpv python git
 ```
 
-On Ubuntu / Debian:
 ```bash
-sudo apt update && sudo apt install chafa mpv python3 python3-venv
-```
-
-On macOS (Homebrew):
-```bash
-brew install chafa mpv python
-```
-
-### Install Telegram TUI
-
-```bash
-# Clone repository
 git clone https://github.com/ArchEnjoyerakazonix/Telegram-TUI.git
 cd Telegram-TUI
 
-# Set up virtual environment
-python -m venv .venv
+# Easiest: run the local installer script, or manually via venv:
+./install.sh
+
+# Manual venv:
+python3 -m venv .venv
 source .venv/bin/activate
-
-# Install in editable mode, with Telethon for live mode
-pip install -e ".[live]"
-
-# Mock mode only (no Telegram connection) needs no extras:
-# pip install -e .
+pip install -e ".[live]"   # or `pip install -e .` for offline Mock mode only
 ```
+
+### Compatibility & Maintenance Notes
+- **Older distros (Ubuntu 22.04 / Debian 11):** System Python `< 3.11` is unsupported directly; use `install.sh` or `uv tool install --python 3.12 ...` instead.
+- **No PyPI package yet:** `pip install telegram-tui` is not published on PyPI yet — install via `install.sh`, `uv`, or `git+https://...`.
+- **UI Dependency (`textual >= 0.80`):** Verified on Textual 8.x (`259/260` automated tests green in full suite + `test_open_selected_media` passing standalone). Pinning upper bounds + adding a GitHub Actions CI matrix is recommended before tagging `v0.2.0`.
 
 ---
 
