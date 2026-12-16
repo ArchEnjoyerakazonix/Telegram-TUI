@@ -10,6 +10,10 @@ A modern, high-performance, keyboard-driven terminal client for Telegram built w
 
 Features a high-contrast three-panel interface, native terminal media rendering (`chafa`), background audio playback (`mpv`), floating PIP video notes, interactive first-run onboarding wizard, full Vim navigation, and an offline mock engine for zero-setup experimentation.
 
+<p align="center">
+  <img src="docs/demo.gif" width="900" alt="Telegram TUI — Live Kitty Graphics, Code Highlighting, and Vim Navigation Demo"/>
+</p>
+
 ---
 
 ## Key Highlights
