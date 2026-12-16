@@ -42,9 +42,11 @@ curl -fsSL https://raw.githubusercontent.com/ArchEnjoyerakazonix/Telegram-TUI/ma
 ```
 To **update** later, just re-run the same command. To **uninstall**: `./install.sh --uninstall`.
 
-### Option 2: `uv` (Universal One-Liner — Works Even Without Python 3.11 Installed)
+### Option 2: `uv` / `pipx` / `pip` (Universal One-Liner — Works Even Without Python 3.11 Installed)
 ```bash
-uv tool install --python 3.12 "telegram-tui[live] @ git+https://github.com/ArchEnjoyerakazonix/Telegram-TUI.git"
+uv tool install --python 3.12 "telegram-tui-client[live]"
+# Or directly from GitHub:
+# uv tool install --python 3.12 "telegram-tui-client[live] @ git+https://github.com/ArchEnjoyerakazonix/Telegram-TUI.git"
 ```
 
 ### Option 3: Windows (PowerShell or WSL2)

@@ -24,7 +24,7 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "[telegram-tui] Installing Telegram-TUI (with Telethon live backend & Python 3.12)..." -ForegroundColor Cyan
-uv tool install --python 3.12 --force "telegram-tui[live] @ $RepoUrl"
+uv tool install --python 3.12 --force "telegram-tui-client[live] @ $RepoUrl"
 
 Write-Host ""
 Write-Host "[ok] Installed! Run 'telegram-tui' (or 'telegram-tui --mode mock' for offline demo)." -ForegroundColor Green
