@@ -24,6 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install terminal media tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chafa mpv xdg-utils
+
+      - name: Install terminal media tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install chafa mpv
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
@@ -34,8 +44,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[live,dev]"
 
-      - name: Run full test suite
+      - name: Run full test suite (Linux / macOS)
+        if: runner.os != 'Windows'
         run: pytest -q
+
+      - name: Run core portability smoke tests (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          pytest -q tests/test_engine.py tests/test_cli.py tests/test_config.py tests/test_kitty_graphics.py
+          telegram-tui --print-config > $null
 
   installer-smoke:
     name: Installer Smoke Test (Ubuntu)
