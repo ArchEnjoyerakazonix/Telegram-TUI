@@ -7,12 +7,28 @@ name = "telegram-tui"
 version = "0.1.0"
 description = "A terminal Telegram client built with Textual (mock engine included)"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+]
 dependencies = [
-    "textual>=0.80",
+    "textual>=0.80,<9",
     "rich>=13.0",
     "pydantic>=2.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ArchEnjoyerakazonix/Telegram-TUI"
+Repository = "https://github.com/ArchEnjoyerakazonix/Telegram-TUI"
 
 [project.optional-dependencies]
 live = [

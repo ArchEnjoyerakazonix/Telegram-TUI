@@ -297,6 +297,9 @@ class ChatView(VerticalScroll):
         self.engine = engine
         self.chat_id: int | None = None
         self._selected: int = -1
+        self._user_selected: bool = False
+        self._suppress_prefetch: bool = False
+        self._jump_generation: int = 0
         self.hits: list[MessageWidget] = []
         self.hit_index: int = -1
         self._loading_older = False
@@ -308,6 +311,11 @@ class ChatView(VerticalScroll):
 
     def show_chat(self, chat: Chat) -> None:
         self.chat_id = chat.id
+        self._selected = -1
+        self._user_selected = False
+        self._suppress_prefetch = True
+        self._jump_generation += 1
+        gen = self._jump_generation
         self.remove_children()
         self.hits = []
         self.hit_index = -1
@@ -319,12 +327,20 @@ class ChatView(VerticalScroll):
             self.mount(self._make_message_widget(message))
         # Freshly mounted widgets have no height until the next refresh, so
         # scrolling right now would measure a stale layout and land at the top.
-        self.call_after_refresh(self._jump_to_latest)
+        self.call_after_refresh(self._jump_to_latest, expected_gen=gen, force=False)
 
-    def _jump_to_latest(self) -> None:
+    def _jump_to_latest(self, expected_gen: int | None = None, force: bool = True) -> None:
         """Select the newest message and pin the viewport to the bottom."""
-        self.select(len(self._widgets()) - 1)
-        self.scroll_end(animate=False, force=True)
+        if expected_gen is not None and expected_gen != self._jump_generation:
+            return
+        try:
+            if force or not self._user_selected:
+                was_user = self._user_selected
+                self.select(len(self._widgets()) - 1)
+                self._user_selected = was_user
+            self.scroll_end(animate=False, force=True)
+        finally:
+            self._suppress_prefetch = False
 
     _BANNER_IDLE = "⬆ Older messages load as you scroll up (Ctrl+O forces it)"
     _BANNER_BUSY = "⬆ Loading older messages…"
@@ -343,7 +359,7 @@ class ChatView(VerticalScroll):
 
     def _maybe_load_older(self) -> None:
         """Fetch more as the top approaches, before the reader gets there."""
-        if self._loading_older or self._history_exhausted or self.chat_id is None:
+        if self._suppress_prefetch or self._loading_older or self._history_exhausted or self.chat_id is None:
             return
         if self.scroll_offset.y > self.PREFETCH_ROWS:
             return
@@ -400,7 +416,8 @@ class ChatView(VerticalScroll):
             await self.mount_all(new_widgets, after=banner)
         else:
             await self.mount_all(new_widgets)
-        self._selected += len(new_widgets)
+        if self._selected >= 0:
+            self._selected += len(new_widgets)
         self._set_banner(self._BANNER_IDLE)
 
         def keep_the_reader_in_place() -> None:
@@ -426,15 +443,21 @@ class ChatView(VerticalScroll):
             if message.reply_to
             else None
         )
-        return MessageWidget(
+        widget = MessageWidget(
             message,
             sender_name=self.engine.sender_name(message.sender_id),
             reply_to=reply_to,
             reply_to_name=self.engine.sender_name(reply_to.sender_id) if reply_to else None,
         )
+        widget._chat_gen = self._jump_generation  # type: ignore[attr-defined]
+        return widget
 
     def _widgets(self) -> list[MessageWidget]:
-        return [w for w in self.children if isinstance(w, MessageWidget)]
+        gen = self._jump_generation
+        return [
+            w for w in self.children
+            if isinstance(w, MessageWidget) and getattr(w, "_chat_gen", gen) == gen
+        ]
 
     # -- selection -----------------------------------------------------------
 
@@ -447,6 +470,7 @@ class ChatView(VerticalScroll):
         for i, w in enumerate(widgets):
             w.set_selected(i == index)
         self._selected = index
+        self._user_selected = True
         self.scroll_to_widget(widgets[index], animate=False)
 
     def action_sel_next(self) -> None:

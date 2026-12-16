@@ -85,9 +85,9 @@ pip install -e ".[live]"   # or `pip install -e .` for offline Mock mode only
 ```
 
 ### Compatibility & Maintenance Notes
-- **Older distros (Ubuntu 22.04 / Debian 11):** System Python `< 3.11` is unsupported directly; use `install.sh` or `uv tool install --python 3.12 ...` instead.
-- **No PyPI package yet:** `pip install telegram-tui` is not published on PyPI yet — install via `install.sh`, `uv`, or `git+https://...`.
-- **UI Dependency (`textual >= 0.80`):** Verified on Textual 8.x (`259/260` automated tests green in full suite + `test_open_selected_media` passing standalone). Pinning upper bounds + adding a GitHub Actions CI matrix is recommended before tagging `v0.2.0`.
+- **Older distros (Ubuntu 22.04 / Debian 11):** System Python `< 3.11` is unsupported directly; `install.sh` or `uv tool install --python 3.12 ...` handles this automatically.
+- **UI Dependency (`textual>=0.80,<9`):** Verified cleanly across Textual 8.x (`260` automated tests, async history prefetch race fixed in `ChatView`).
+- **CI & PyPI Releases:** Continuous testing runs via [ci.yml](.github/workflows/ci.yml) on Linux (Python 3.11–3.13), macOS, and Windows; PyPI Trusted Publishing is wired in [publish.yml](.github/workflows/publish.yml) for `v*` release tags.
 
 ---
 
